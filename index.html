@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baki Stream</title>
+    <!-- Favicon añadido -->
+    <link rel="icon" type="image/jpeg" href="web/favicon.jpg">
+    <style>
+        :root {
+            --bg-color: #0b0b0b;
+            --panel-color: #141414;
+            --accent-color: #b30000;
+            --accent-hover: #ff0000;
+            --text-main: #f0f0f0;
+            --text-muted: #888888;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--panel-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-main);
+        }
+
+        header h1 span {
+            color: var(--accent-color);
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sección del Reproductor */
+        .player-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* Relación de aspecto 16:9 */
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #222;
+        }
+
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .video-info h2 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .video-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Playlist / Lista de Episodios */
+        .playlist-section {
+            background-color: var(--panel-color);
+            border-radius: 8px;
+            border: 1px solid #222;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+            overflow: hidden;
+        }
+
+        .playlist-header {
+            padding: 15px;
+            background-color: #1a1a1a;
+            border-bottom: 1px solid #222;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .playlist-items {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .episode-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-bottom: 1px solid #1a1a1a;
+            cursor: pointer;
+            transition: background 0.2s, border-left 0.2s;
+            border-left: 4px solid transparent;
+        }
+
+        .episode-item:hover {
+            background-color: #1c1c1c;
+        }
+
+        .episode-item.active {
+            background-color: #221212;
+            border-left-color: var(--accent-color);
+        }
+
+        .episode-thumb {
+            width: 80px;
+            height: 45px;
+            background-color: #000;
+            border-radius: 4px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .episode-details h4 {
+            font-size: 0.95rem;
+            margin-bottom: 3px;
+        }
+
+        .episode-details span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: var(--panel-color);
+            border-top: 1px solid #222;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>BAKI <span>STREAM</span></h1>
+    </header>
+
+    <main>
+        <!-- Columna Izquierda: Reproductor -->
+        <section class="player-section">
+            <div class="video-container">
+                <video id="mainVideo" controls controlsList="nodownload">
+                    <source src="mp4/El estudiante más fuerte del mundo.mp4" type="video/mp4">
+                    Tu navegador no soporta la reproducción de video.
+                </video>
+            </div>
+            <div class="video-info">
+                <h2 id="currentTitle">El estudiante más fuerte del mundo</h2>
+                <p id="currentDesc">Episodio inicial cargado desde la biblioteca local.</p>
+            </div>
+        </section>
+
+        <!-- Columna Derecha: Lista de Reproducción -->
+        <aside class="playlist-section">
+            <div class="playlist-header">Episodios Disponibles</div>
+            <div class="playlist-items" id="playlistContainer">
+                
+                <!-- Episodio 1 -->
+                <div class="episode-item active" onclick="changeEpisode('mp4/El estudiante más fuerte del mundo.mp4', 'El estudiante más fuerte del mundo', 'Episodio inicial cargado desde la biblioteca local.')">
+                    <div class="episode-thumb" style="background: #200; display:flex; align-items:center; justify-content:center; color:#f55; font-weight:bold;">01</div>
+                    <div class="episode-details">
+                        <h4>Episodio 1</h4>
+                        <span>El estudiante más fuerte</span>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+    </main>
+
+    <footer>
+        <p>Entorno de Streaming • Edición Baki</p>
+    </footer>
+
+    <script>
+        function changeEpisode(videoSrc, title, description) {
+            const videoElement = document.getElementById('mainVideo');
+            const titleElement = document.getElementById('currentTitle');
+            const descElement = document.getElementById('currentDesc');
+
+            videoElement.src = videoSrc;
+            titleElement.innerText = title;
+            descElement.innerText = description;
+            videoElement.play();
+
+            const items = document.querySelectorAll('.episode-item');
+            items.forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
+
